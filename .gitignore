@@ -1,0 +1,24 @@
+# 依赖 / 系统
+node_modules/
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+
+# 游戏文件与配置（请勿提交）
+*.nro
+*.nsp
+*.xci
+*.nca
+*.zip
+*.rar
+*.7z
+*.toml
+
+# 构建 / 调试产物
+dist/
+_out_*.toml
+_out_*.png
+_shot*.png
+_*.log

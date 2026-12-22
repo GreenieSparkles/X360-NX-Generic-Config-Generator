@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用配置生成器 · 测试版 0.7</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b1020;--panel:#141c34;--inset:#0a1126;--text:#e8edff;--muted:#93a0c8;--line:#2a3558;--accent:#ffb547;--good:#5fd27f;--bad:#ff6b6b;--sky:#6aa8ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .author{color:var(--accent);font-size:13px;margin:2px 0 8px;line-height:1.7}
+  .author a{color:var(--sky)}
+  .drop{display:block;border:2px dashed var(--line);border-radius:14px;background:var(--panel);padding:26px;text-align:center;cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--accent);background:#1a2748}
+  .drop b{color:var(--accent)}
+  .drop small{display:block;color:var(--muted);margin-top:6px}
+  .drop input{display:none}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  input[type=text],input[type=number],select{background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}
+  input[type=text]{min-width:180px}
+  button{background:#2a4a9c;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+  button:hover{background:#3559b8}
+  button.ghost{background:#202a4a}
+  button:disabled{opacity:.45;cursor:default}
+  .stat{color:var(--muted);font-size:13px}
+  .stat b{color:var(--text)}
+  details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--panel);overflow:hidden}
+  details.group>summary{cursor:pointer;padding:10px 14px;font-weight:700;background:#19233f;user-select:none}
+  details.group>summary span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  td,th{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;text-align:left;font-size:13.5px;word-break:break-word}
+  th{color:var(--muted);font-weight:500;background:#111a30}
+  td.chk,th.chk{width:34px}
+  td.val,th.val{width:300px}
+  .badge.warn{color:#ff8c8c;border-color:#7a2a2a}
+  .badge.tag{color:#9fd6ff;border-color:#2c4a6a}
+  .badge.rec{color:var(--good);border-color:#2c6a44}
+  tr[data-key]{vertical-align:top}
+  .name{font-weight:600}
+  .k{font-family:Consolas,monospace;color:var(--sky);font-size:12px;word-break:break-all}
+  .hint{color:var(--muted);font-size:12.4px;margin-top:2px;white-space:pre-wrap}
+  .badge{font-size:11px;border-radius:5px;padding:1px 6px;margin-left:6px;border:1px solid var(--line)}
+  .badge.dict{color:var(--good);border-color:#2c6a44}
+  .badge.guess{color:var(--accent);border-color:#7a5a22}
+  .val input[type=text],.val input[type=number],.val select{width:100%;max-width:280px}
+  .val input[type=text]{min-width:0}
+  .def{color:#6f7ca6;font-size:12px;margin-top:2px}
+  .chk{width:34px;text-align:center}
+  .preview{margin-top:16px;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .preview textarea{width:100%;height:300px;background:#070c1a;color:#cfd8ff;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 Consolas,monospace}
+  :root{--pw:420px}
+  #previewBox{display:none;position:fixed;right:0;top:0;bottom:0;width:var(--pw);max-width:80vw;min-width:260px;margin:0;border-radius:0;border:0;border-left:1px solid var(--line);background:var(--inset);z-index:80;padding:8px 10px 0;flex-direction:column;overflow:hidden}
+  #previewBox textarea{flex:1;height:auto;border-radius:0;border:0;border-top:1px solid var(--line);width:100%;resize:none;padding:8px 2px}
+  #pvResize{position:absolute;left:0;top:0;bottom:0;width:6px;margin-left:-3px;cursor:ew-resize;z-index:9;background:transparent}
+  #pvResize:hover{background:var(--accent)}
+  body.preview-on #previewBox{display:flex}
+  body.preview-on main{max-width:none;margin-right:calc(var(--pw) + 28px)}
+  #dictBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,95vw);max-height:88vh;overflow:auto;z-index:100;box-shadow:0 12px 48px rgba(0,0,0,.7);background:#101830;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .gameinfo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:13.5px}
+  .gameinfo code{color:var(--sky)}
+  .stickybar{position:sticky;top:0;z-index:60;background:rgba(11,16,32,.96);padding:8px 6px;border-bottom:1px solid var(--line);border-radius:8px}
+  .warnbox{background:#2a1f10;border:1px solid #7a5a22;color:#ffd79a;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px;line-height:1.7}
+  .warn{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>通用配置生成器 <span style="font-size:.7em;color:var(--muted)">测试版 0.7</span></h1>
+  <div class="author">本工具由「一个没有人看的UP主」（Greenie Sparkles）开发　
+    GitHub：<a href="https://github.com/GreenieSparkles" target="_blank" rel="noopener">https://github.com/GreenieSparkles</a>　
+    主页：<a href="https://space.bilibili.com/122607497" target="_blank" rel="noopener">https://space.bilibili.com/122607497</a>　
+    QQ群：1107681958（第二代掌机主机游戏机广场舞AI八卦搬史考学考研考编综合学习病友群）<br>
+    本工具已开源：<a href="https://github.com/GreenieSparkles" target="_blank" rel="noopener">GitHub · GreenieSparkles</a>
+  </div>
+  <div class="sub">
+    用于 ReXGlue（reNut / rexglue-sdk 静态重编译）方案的 Xbox 360 → Nintendo Switch 移植游戏的配置生成器，用于调试、修改画质/帧数等。<br>
+    拖入任意此类移植的 <b>.nro</b>，自动扫描其中的配置键，词典（合并自现有多个游戏配置生成器）命中的项会自动带出中文名、说明、类型、默认值、枚举和分类；
+    未收录的键<b>不做翻译</b>，只按英文键名推断分类与类型，中文名/说明留空，可在界面里点「加入词典」自行补全。
+    支持导出 TOML、手动导入已有 TOML 预填、查阅/编辑/导入导出词典。<br>
+    本工具默认简体中文，不支持其他语言，请自行使用网页翻译工具进行使用。<br>
+      本包不包含任何游戏数据（不含游戏本体、ROM、<code>.nro</code>、<code>.ff</code> 等游戏文件），只读取你自己拖入的文件。<br>
+      本工具仅支持简体中文页面，不支持其他语言；其他语言请使用网页翻译工具。<br>
+      视频使用教程：<a href="https://www.bilibili.com/video/BV1CRUCzNEuR" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1CRUCzNEuR</a>
+  </div>
+
+  <div class="warnbox">
+    ⚠ <b>注意：</b>修改配置前请先<b>备份原来的 TOML</b>；不要乱改类型、默认值、枚举等不认识的项；出错时用备份恢复。
+    本工具只读取你的 NRO，不上传任何文件；词典改动保存在本机浏览器中。
+  </div>
+
+  <details class="group" id="tutorial">
+    <summary>使用教程（点开）</summary>
+      <div style="padding:10px 14px 0;font-size:13.5px;line-height:1.8"><b>视频教程（B站）：</b><a href="https://www.bilibili.com/video/BV1CRUCzNEuR" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1CRUCzNEuR</a></div>
+    <div style="padding:10px 14px;font-size:13.5px;line-height:1.8">
+      <b>1.</b> 把游戏的 <code>.nro</code> 拖到上面的虚线框里（或点击选择文件）；<br>
+      <b>2.</b> 工具会扫描出所有可调键，最上面的「常用」是分辨率、帧数等常见选项，其余按分类折叠排列；<br>
+      <b>3.</b> 改值：在每行右侧的输入框/下拉框里修改，并在左侧打勾（词典命中的项默认已勾选）；<br>
+      <b>4.</b> 只输出改过的项：保持「只输出改动项」勾选，点「生成 TOML 预览」，确认无误后点「下载 TOML」；<br>
+      <b>5.</b> 下载的文件名会自动识别为该移植应有的名字（如 <code>mgsv.toml</code>、<code>codwaw.toml</code>），也可手动修改；<br>
+      <b>6.</b> 把下载的 TOML 放到 SD 卡上该游戏对应的目录（一般在 <code>switch/&lt;游戏&gt;/</code> 下），然后重启游戏；<br>
+      <b>7.</b> 已有 TOML：点「手动导入 TOML（参考/预填）」或直接把 <code>.toml</code> 拖进页面，可预填当前配置；<br>
+      <b>8.</b> 未收录的键：点「加入词典」，填写中文名/说明/类型/分类后保存，以后同一浏览器会记住（也可导出/导入词典 JSON）。
+    </div>
+  </details>
+
+  <label class="drop" id="drop">
+    <b>把 .nro 拖到这里</b>，或点击选择文件
+    <small>文件只在本机浏览器里读取，不会上传</small>
+    <input type="file" id="nroFile" accept=".nro">
+  </label>
+
+  <div id="loaded" style="display:none">
+    <div class="bar" style="margin:12px 0 4px">
+      <b style="font-size:15px">游戏信息</b>
+      <span class="stat">自动识别，可能遇到未识别的情况；如有需求，可在下方「识别信息」里手动输入</span>
+    </div>
+    <div class="gameinfo" id="gameinfo"></div>
+    <details class="group" id="metaBox">
+      <summary>识别信息（可手动修正，按 NRO 文件名保存到本机）</summary>
+      <div class="bar" style="padding:10px 12px">
+        <label>游戏：<input type="text" id="miGame" style="width:220px"></label>
+        <label>安装标题名：<input type="text" id="miTitle" style="width:220px"></label>
+        <label>作者：<input type="text" id="miAuthor" style="width:220px"></label>
+        <label>版本：<input type="text" id="miVer" style="width:110px"></label>
+        <label>TOML 文件名：<input type="text" id="miToml" style="width:180px"></label>
+        <button id="miSave">保存信息</button>
+        <button class="ghost" id="miClear">清除本机保存</button>
+        <span class="stat" id="miStat"></span>
+      </div>
+    </details>
+    <div class="bar">
+      <span class="stat" id="stat"></span>
+    </div>
+    <div class="bar stickybar">
+      <select id="groupSel"></select>
+      <label><input type="checkbox" id="onlyChanged" checked> 只输出改动项</label>
+      <label>文件名：<input type="text" id="outName" value="config.toml" style="width:170px"></label>
+      <span class="warn" style="font-size:12px">⚠ 自动生成的名称可能对不上，建议检查</span>
+      <button class="ghost" id="btnExport">预览 TOML</button>
+      <button id="btnSaveDl">生成并下载 TOML</button>
+      <button class="ghost" id="btnToml">手动导入 TOML</button>
+      <input type="file" id="tomlFile" accept=".toml,.txt" style="display:none">
+      <button class="ghost" id="btnDict">词典</button>
+    </div>
+    <div id="groups"></div>
+  </div>
+
+  <div id="dictBox" class="preview" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <b>词典（查阅 / 编辑 / 新增词条）</b>
+      <span class="stat" id="dictStat"></span>
+    </div>
+    <div class="bar">
+      <select id="dictGroup"></select>
+      <input type="text" id="dictFilter" placeholder="筛选词典（键名 / 中文名）…">
+      <button class="ghost" id="btnDictExport">导出词典 JSON</button>
+      <button class="ghost" id="btnDictImport">导入词典 JSON</button>
+      <input type="file" id="dictFile" accept=".json" style="display:none">
+      <button class="ghost" id="btnDictClose">关闭</button>
+    </div>
+    <div class="bar">
+      <input type="text" id="dKey" placeholder="键名">
+      <input type="text" id="dCn" placeholder="中文名">
+      <select id="dType">
+        <option value="string">string</option>
+        <option value="bool">bool</option>
+        <option value="int">int</option>
+        <option value="float">float</option>
+        <option value="number">number</option>
+      </select>
+      <input type="text" id="dDef" placeholder="默认值">
+      <input type="text" id="dGroup" placeholder="分类" list="groupList">
+      <datalist id="groupList"></datalist>
+      <input type="text" id="dHint" placeholder="说明" style="min-width:300px;flex:1">
+      <button id="dSave">保存词条</button>
+      <button class="ghost" id="dReclass" title="按键名自动推断并重新分类当前词条">重新分类</button>
+      <button class="ghost" id="dDel">删除</button>
+      <button class="ghost" id="dNew">清空新增</button>
+    </div>
+    <div id="dictList" style="max-height:340px;overflow:auto"></div>
+    <div class="row" id="dictPages" style="margin-top:8px;align-items:center"></div>
+  </div>
+
+  <div id="previewBox" class="preview">
+    <div id="pvResize" title="拖动调整预览宽度"></div>
+    <div class="row">
+      <b>TOML 预览</b>
+      <span class="stat" id="dirtyStat">修改 0 条</span>
+      <button id="btnDownload">下载 TOML</button>
+      <button class="ghost" id="btnCopy">复制内容</button>
+      <span class="stat" id="prevStat"></span>
+    </div>
+    <textarea id="preview" spellcheck="false" readonly></textarea>
+  </div>
+
+  <div class="note">
+    说明：中文名与说明全部来自现有配置生成器的已有文本，不做机器翻译；未收录的键显示原始键名，分类与类型是按英文键名推断的（可自行修改类型/值）。
+    词典条目数：<span id="dictCount"></span>。分类和默认值可能因移植版本不同而有差异，导出前请核对。
+  </div>
+  <div class="note" style="text-align:center;margin-top:18px">
+    —— 本工具由「一个没有人看的UP主」（Greenie Sparkles）开发 · 已开源 ——<br>
+      视频教程：<a href="https://www.bilibili.com/video/BV1CRUCzNEuR" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1CRUCzNEuR</a><br><!-- footer-video -->
+    GitHub：<a href="https://github.com/GreenieSparkles" target="_blank" rel="noopener">https://github.com/GreenieSparkles</a>
+    ｜主页：<a href="https://space.bilibili.com/122607497" target="_blank" rel="noopener">https://space.bilibili.com/122607497</a>
+    ｜QQ群：1107681958（第二代掌机主机游戏机广场舞AI八卦搬史考学考研考编综合学习病友群）<br>
+    感谢移植作者与汉化及优化、整理作者；本工具不含任何游戏文件，只读取你本地拖入的 NRO。
+  </div>
+</main>
+
+<script>
+const DICT = __DICT_PLACEHOLDER__;
+const GROUPS = ['显示与分辨率','画面与特效','帧数与计时','性能与加速','内存与纹理','输入与陀螺仪','语言与按键','音频','网络','存档与系统','日志与诊断','其它'];
+const PREFIXES = ['banjo_','renut_','nfsmw_','masseffect_','vulkan_','execute_','eot_','codwaw_','codmw_','gears_','switch_','input_','video_','frame_','target_','four_core','disable_','msaa_','language','log_','xam_','snd_','audio_','gpu_','cpu_','present_','swap_','render_','shader_','stream_','net_'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let keys = [];            // 扫描出的键
+let gameInfo = { game: '', file: '', build: '', toml: '', pkg: '', author: '', ver: '', gameEn: '', installTitle: '' };
+const META_STORE = 'generic_config_generator_meta_v1';
+let metaOverrides = {};
+try { metaOverrides = JSON.parse(localStorage.getItem(META_STORE) || '{}') || {}; } catch(e){ metaOverrides = {}; }
+function persistMeta(){ try { localStorage.setItem(META_STORE, JSON.stringify(metaOverrides)); } catch(e){} }
+let meta = {};            // key -> {cn,hint,t,default,opts,group,known}
+let state = {};           // key -> {inc, v, dirty}
+
+function guessGroup(k){
+  const s = k.toLowerCase();
+  if (/(gyro|rumble|button|stick|gamepad|controller|input_)/.test(s)) return '输入与陀螺仪';
+  if (/(language|layout|locale)/.test(s)) return '语言与按键';
+  if (/(audio|sound|snd_|volume|music)/.test(s)) return '音频';
+  if (/(network|net_|online|lobby|server)/.test(s)) return '网络';
+  if (/(log|diag|profiler|debug|trace|report)/.test(s)) return '日志与诊断';
+  if (/(save|profile|store|card|achievement)/.test(s)) return '存档与系统';
+  if (/(mem|heap|pool|cache|stream)/.test(s)) return '内存与纹理';
+  if (/(fps|frame|refresh|vsync|framerate|timing)/.test(s)) return '帧数与计时';
+  if (/(msaa|bloom|dof|blur|shadow|aniso|particle|post|filter|upscale|graphic|effect|ao_)/.test(s)) return '画面与特效';
+  if (/(resolution|render_height|width|height|display|video_|fullscreen|scale)/.test(s)) return '显示与分辨率';
+  if (/(pipeline|shader|thread|core|gpu|cpu|async|compile|perf|prewarm)/.test(s)) return '性能与加速';
+  return '其它';
+}
+function guessType(k){
+  const s = k.toLowerCase();
+  if (/(^|_)(enable|enabled|disable|disabled|use|show|hide|allow|force|skip|keep|invert|vsync|fullscreen|debug|profiler|turbo|prewarm)(_|$)/.test(s) || /^(is_|has_)/.test(s)) return 'bool';
+  if (/(width|height|size|max|min|limit|count|frames|_ms|percent|pct|level|samples|scale|bias|ratio|refresh|fps|mb|kb|threads|cores)/.test(s)) return 'number';
+  return 'string';
+}
+function isCandidate(k){
+  if (!k || k.length < 3 || k.length > 60) return false;
+  if (DICT[k]) return true;
+  if (k !== k.toLowerCase()) return false;       // 排除 CamelCase 的函数/符号名
+  if (k.includes('__')) return false;
+  return PREFIXES.some(p => k.startsWith(p));
+}
+
+function decodeNro(buf){
+  const u8 = new Uint8Array(buf);
+  try { return new TextDecoder('latin1').decode(u8); }
+  catch(e){ return new TextDecoder().decode(u8); }
+}
+function scanText(text){
+  const re = /[A-Za-z_][A-Za-z0-9_]{2,60}/g;
+  const set = new Set();
+  let m;
+  while ((m = re.exec(text))) { const k = m[0]; if (isCandidate(k)) set.add(k); }
+  return Array.from(set);
+}
+const GAME_SIGS = [
+  [/Call of Duty[^A-Za-z0-9]*(?:®\s*)?Advanced Warfare|Advanced Warfare/i, 'Call of Duty: Advanced Warfare'],
+  [/World at War/i, 'Call of Duty: World at War'],
+  [/Modern Warfare 3/i, 'Call of Duty: Modern Warfare 3'],
+  [/Modern Warfare 2/i, 'Call of Duty: Modern Warfare 2'],
+  [/Call of Duty 4|Modern Warfare/i, 'Call of Duty 4: Modern Warfare'],
+  [/Black Ops/i, 'Call of Duty: Black Ops'],
+  [/Ghosts/i, 'Call of Duty: Ghosts'],
+  [/Devil May Cry 4/i, 'Devil May Cry 4'],
+  [/Devil May Cry/i, 'Devil May Cry'],
+  [/Gears of War[^A-Za-z0-9]*Judgment|Gears of War/i, 'Gears of War'],
+  [/Edge of Time/i, 'Spider-Man: Edge of Time'],
+  [/Spider-Man/i, 'Spider-Man'],
+  [/Phantom Pain|Metal Gear Solid V/i, 'Metal Gear Solid V: The Phantom Pain'],
+  [/Metal Gear Solid/i, 'Metal Gear Solid'],
+];
+function detectGame(text, filename){
+  const t = String(text);
+  let best = '', bestN = 0;
+  for (const [re, name] of GAME_SIGS){
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+    let n = 0, m;
+    while ((m = g.exec(t))){
+      if (readableAt(t, m.index, 24)) n++;
+      if (m.index === g.lastIndex) g.lastIndex++;
+    }
+    if (n > bestN){ bestN = n; best = name; }
+  }
+  return best;
+}
+function detectBuild(text){
+  const t = String(text);
+  let m = t.match(/rexglue-v[0-9A-Za-z._\-+@]{3,90}/i);
+  if (m && readableAt(t, m.index, 40)) return m[0];
+  m = t.match(/build[ :]+([0-9A-Za-z._\-+@]{5,80})/i);
+  if (m && readableAt(t, m.index, 40)) return m[1];
+  return '';
+}
+function detectToml(text, nroName){
+  const stem = String(nroName || '').replace(/\.nro$/i, '').toLowerCase();
+  const stem2 = stem.replace(/-nx$/i, '');
+  const KNOWN = {
+    'devilmc-nx': 'dmc4.toml', 'dmc4': 'dmc4.toml', 'mgsv-nx': 'mgsv.toml', 'gears-nx': 'gears.toml',
+    'codwaw': 'codwaw.toml', 'codmw': 'codmw.toml', 'fnv-nx': 'fnv.toml', 'eot_native_deko': 'eot_native_deko.toml'
+  };
+  const GENERIC = new Set(['names.toml','achievements.toml','giroscopio.toml','menu_servicio.toml','renut.toml','nfsmw.toml','config.toml']);
+  const re = /([A-Za-z0-9_][A-Za-z0-9_.\-]{0,48}\.toml)/g;
+  const cnt = {};
+  let m;
+  while ((m = re.exec(text))) {
+    const n = m[1].replace(/^\.+/, '');
+    if (!n || n === '.toml') continue;
+    if (/^[0-9a-f]{6,}$/i.test(n.replace(/\.toml$/i, ''))) continue;   // 哈希式字段
+    cnt[n] = (cnt[n] || 0) + 1;
+  }
+  const list = Object.keys(cnt).sort((a, b) => (cnt[b] - cnt[a]) || (b.length - a.length));
+  const lower = list.map(n => n.toLowerCase());
+  // 1) 与 nro 同名的 .toml（精确）
+  let i = lower.indexOf(stem + '.toml');
+  if (i >= 0) return list[i];
+  i = lower.indexOf(stem2 + '.toml');
+  if (i >= 0) return list[i];
+  // 2) 已知映射表（并且 NRO 里确实有这个字符串）
+  const kn = KNOWN[stem] || KNOWN[stem2];
+  if (kn) {
+    const j = lower.indexOf(kn);
+    if (j >= 0) return list[j];
+  }
+  // 3) 候选里含 nro 前缀的（排除泛用名）
+  const short = stem2.split(/[-_]/)[0];
+  const rel = list.find(n => {
+    if (GENERIC.has(n.toLowerCase())) return false;
+    const s = n.toLowerCase().replace(/\.toml$/i, '');
+    return short && (s.includes(short) || short.includes(s));
+  });
+  if (rel) return rel;
+  // 4) 排除泛用/调试后的最高频
+  return stem2 ? (stem2 + '.toml') : 'config.toml';
+}
+function readableAt(text, idx, span){
+  const a = Math.max(0, idx - span), b = Math.min(text.length, idx + span);
+  if (b <= a) return false;
+  let bad = 0;
+  for (let i = a; i < b; i++){ const c = text.charCodeAt(i); if (c < 32 || c > 126) bad++; }
+  return bad / (b - a) < 0.2;
+}
+function detectAuthor(text){
+  const t = String(text);
+  const pats = [
+    /\b(?:made|developed|ported|created) by\s+([A-Za-z0-9_\-.]{2,32})/ig,
+    /\bauthor\s*[:：]\s*([A-Za-z0-9_\-.]{2,32})/ig,
+    /\b(?:author|作者|改版|移植)\s*[:：]\s*([A-Za-z0-9_\-\u4e00-\u9fa5]{2,24})/g,
+  ];
+  for (const re of pats){
+    let m;
+    while ((m = re.exec(t))){
+      if (!readableAt(t, m.index, 48)) continue;
+      if (/^(the|this|and|for|with|from|your|you|game|disc|version|build)$/i.test(m[1])) continue;
+      return m[1];
+    }
+  }
+  return '';
+}
+function detectVersion(text){
+  const t = String(text);
+  const re = /\b(?:version|ver\.?)\s*[:=]\s*(v?\d+(?:\.\d+){1,3})/ig;
+  let m;
+  while ((m = re.exec(t))){
+    if (!readableAt(t, m.index, 40)) continue;
+    return m[1];
+  }
+  return '';
+}
+function detectEmbeddedMeta(u8){
+  // 通用检测：找出 NRO 内“重复出现（相同步长）+ 各自后面有 NUL 填充”的文本对（标题、作者），
+  // 再从最后一条记录之后找 NUL 结尾的短版本字符串。不依赖固定槽宽、不依赖作者关键词。
+  const bytes = u8, n = bytes.length;
+  const decFatal = new TextDecoder('utf-8', { fatal: true });
+  const decLatin = new TextDecoder('latin1');
+  const isTextChar = (cp) => (cp >= 0x20 && cp < 0x7f) || (cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0x3000 && cp <= 0x303f) || (cp >= 0xff00 && cp <= 0xffef);
+  const clean = (s) => {
+    if (!s || s.length < 2 || s.length > 80) return false;
+    let okC = 0, cjk = 0, latin = 0;
+    for (const ch of s){
+      const cp = ch.codePointAt(0);
+      if (isTextChar(cp)) okC++;
+      if (cp >= 0x4e00 && cp <= 0x9fff) cjk++;
+      if ((cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a)) latin++;
+    }
+    if (okC / s.length < 0.9) return false;
+    return cjk >= 2 || latin >= 2;
+  };
+  // 收集“非 NUL 连续段（=1 个文本候选）+ 后跟 NUL 填充”的候选
+  const cands = [];
+  let i = 0;
+  while (i < n){
+    while (i < n && bytes[i] === 0) i++;
+    if (i >= n) break;
+    let j = i;
+    while (j < n && bytes[j] !== 0) j++;
+    const runLen = j - i;
+    if (runLen >= 2 && runLen <= 200 && j + 16 <= n){
+      let z = 0;
+      while (j + z < n && z < 32 && bytes[j + z] === 0) z++;
+      if (z >= 16){
+        const minStart = Math.max(i, j - 120);
+        for (let s = minStart; s < j - 1; s++){
+          const b0 = bytes[s];
+          if (!((b0 >= 0x41 && b0 <= 0x5a) || (b0 >= 0x61 && b0 <= 0x7a) || b0 >= 0xe0 || (b0 >= 0x30 && b0 <= 0x39))) continue;
+          let str;
+          try { str = decFatal.decode(bytes.subarray(s, j)); } catch(e){ continue; }
+          if (clean(str)){ cands.push({ start: s, end: j, val: str }); break; }
+        }
+      }
+    }
+    i = j;
+  }
+  if (!cands.length) return null;
+  cands.sort((a, b) => a.start - b.start);
+  const groups = new Map();
+  for (const c of cands){
+    if (!groups.has(c.val)) groups.set(c.val, []);
+    groups.get(c.val).push(c);
+  }
+  let best = null;
+  for (const [tval, occ] of groups){
+    if (occ.length < 2) continue;
+    const stride = occ[1].start - occ[0].start;
+    if (stride < 0x80 || stride > 0x1000) continue;
+    let ok = true;
+    for (let k = 2; k < occ.length; k++) if (occ[k].start - occ[k - 1].start !== stride){ ok = false; break; }
+    if (!ok) continue;
+    let author = null, aoff = -1, aCount = 0, authorEnd = -1;
+    for (const o of occ){
+      // 标题之后最近的候选 = 作者
+      const nxt = cands.find(c => c.start >= o.end);
+      if (!nxt || nxt.start >= o.start + stride){ author = -1; break; }
+      const off = nxt.start - o.start;
+      if (author === null){ author = nxt.val; aoff = off; aCount = 1; }
+      else if (nxt.val !== author || off !== aoff){ author = -1; break; }
+      else aCount++;
+      if (o === occ[occ.length - 1]) authorEnd = nxt.end;
+    }
+    if (typeof author !== 'string' || aCount < 2 || authorEnd < 0) continue;
+    if (!best || occ.length > best.count){
+      best = { title: tval, author, count: occ.length, stride, aoff, lastEnd: authorEnd };
+    }
+  }
+  if (!best) return null;
+  let ver = '';
+  const limit = Math.min(n, best.lastEnd + 0x10000);
+  try {
+    const tail = decLatin.decode(bytes.subarray(best.lastEnd, limit));
+    const m = tail.match(/(?<![0-9A-Za-z.])([0-9]{1,2}(?:\.[0-9]{1,2}){1,2})\x00/);
+    if (m) ver = m[1];
+  } catch(e){}
+  return { title: best.title, author: best.author, ver };
+}
+function gameFromEmbeddedTitle(title){
+  const t = String(title || '');
+  for (const [re, name] of GAME_SIGS) if (re.test(t)) return name;
+  if (/鬼泣4/.test(t)) return 'Devil May Cry 4';
+  if (/蜘蛛侠/.test(t)) return 'Spider-Man: Edge of Time';
+  if (/使命召唤4/.test(t)) return 'Call of Duty 4: Modern Warfare';
+  if (/MW3(?:\s+Multiplayer)?/i.test(t) || /现代战争3/.test(t)) return 'Call of Duty: Modern Warfare 3';
+  if (/战争世界/.test(t)) return 'Call of Duty: World at War';
+  if (/Gears/i.test(t)) return 'Gears of War';
+  return '';
+}
+function prettyFile(name){
+  return String(name || '').replace(/\.nro$/i, '');
+}
+
+function buildMeta(ks){
+  meta = {};
+  for (const k of ks){
+    const d = DICT[k];
+    if (d){
+      meta[k] = { cn: d.cn || '', en: d.en || '', hint: d.hint || '', t: d.t || 'string', def: d.default || '', opts: d.opts || null, group: d.group || (meta[k] && meta[k].group) || guessGroup(k), adv: d.adv || '', known: true };
+    } else {
+      meta[k] = { cn: '', hint: '', t: guessType(k), def: '', opts: null, group: guessGroup(k), adv: '', known: false };
+    }
+  }
+}
+function initVal(m){
+  let v = m.def;
+  if (m.t === 'bool') v = (String(m.def).toLowerCase() === 'true') ? 'true' : 'false';
+  return v;
+}
+function initState(){
+  state = {};
+  for (const k of keys){
+    const m = meta[k];
+    state[k] = { inc: m.known, v: initVal(m), dirty: false };
+  }
+}
+
+// 常见项（放最前面；键名优先，其次按名字匹配）
+const COMMON_EXACT = [
+  'video_mode_width','video_mode_height','video_mode_refresh_rate',
+  'eot_resolution','eot_render_scale','eot_upscale','eot_fps_limit','eot_switch_fps_counter','eot_vsync',
+  'banjo_renut_render_height_handheld','banjo_renut_render_height_docked','banjo_renut_display_height_docked',
+  'banjo_renut_upscale_filter','banjo_renut_dynamic_resolution',
+  'banjo_renut_dynamic_resolution_handheld','banjo_renut_dynamic_resolution_docked',
+  'frame_cap','target_fps','target_refreshRate','msaa_level','disable_msaa','banjo_renut_smaa',
+  'renut_shadow_resolution','renut_ambient_occlusion','renut_post_process_precision',
+  'banjo_renut_anisotropy_cap','gears_menu_render_height',
+  'eot_msaa','eot_host_aa','eot_shadow_map_size','eot_shadow_distance_scale','eot_anisotropy','eot_quality_preset',
+  'eot_bloom','eot_depth_of_field','eot_motion_blur',
+  'input_xbox_layout','language','log_level','log_file_writer','banjo_show_fps','four_core_mode'
+];
+const COMMON_RE = /(^|_)(resolution|render_height|fps|frame_cap|upscale|shadow_resolution|msaa|anisotropy|refresh_rate|vsync|language|input_xbox_layout|render_scale)($|_)/;
+function commonRank(k){
+  const i = COMMON_EXACT.indexOf(k);
+  if (i >= 0) return i;
+  if (COMMON_RE.test(k.toLowerCase())) return 900;
+  return -1;
+}
+function sectionOf(k){
+  const m = meta[k];
+  if (m.adv === '不建议') return '不建议';
+  if (m.known && commonRank(k) >= 0) return '常用';
+  return m.group;
+}
+
+const SECTIONS = ['常用','显示与分辨率','画面与特效','帧数与计时','性能与加速','内存与纹理','输入与陀螺仪','语言与按键','音频','网络','存档与系统','日志与诊断','其它','不建议'];
+
+function render(){
+  const gsel = $('groupSel').value;
+  const box = $('groups');
+  box.innerHTML = '';
+
+  for (const g of SECTIONS){
+    if (gsel && g !== gsel) continue;
+    let list = keys.filter(k => sectionOf(k) === g);
+    if (!list.length) continue;
+    if (g === '常用') list.sort((a, b) => (commonRank(a) - commonRank(b)) || a.localeCompare(b));
+    else list.sort((a, b) => (meta[b].known - meta[a].known) || a.localeCompare(b));
+
+    const det = document.createElement('details');
+    det.className = 'group';
+    det.open = !(g === '其它' || g === '不建议');
+    const sum = document.createElement('summary');
+    sum.innerHTML = esc(g) + ' <span>（' + list.length + ' 项）</span>';
+    det.appendChild(sum);
+
+    const tbl = document.createElement('table');
+    tbl.innerHTML = '<thead><tr><th class="chk"></th><th>名称 / 键</th><th class="val">值</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    for (const k of list){
+      const m = meta[k], st = state[k];
+      const tr = document.createElement('tr');
+      const badge = (m.known ? '<span class="badge dict">词典</span>' : '<span class="badge guess">推断</span>') +
+                    (m.adv === '不建议' ? '<span class="badge warn">不建议</span>' : (m.adv === '推荐' ? '<span class="badge rec">推荐</span>' : (m.adv ? '<span class="badge tag">' + esc(m.adv) + '</span>' : '')));
+      const nm = (m.cn ? '<span class="name">' + esc(m.cn) + '</span>' : '') + badge +
+                 (m.known ? '' : '<button class="ghost dictadd" data-dict="' + esc(k) + '" style="padding:1px 7px;font-size:11px;margin-left:6px">加入词典</button>') +
+                 '<div class="k">' + esc(k) + '</div>' +
+                 (m.hint ? '<div class="hint">' + esc(m.hint) + '</div>' : (m.known ? '' : '<div class="hint">（无中文资料，键名未收录）</div>'));
+      let ctl = '';
+      if (m.t === 'bool'){
+        ctl = '<select data-k="' + esc(k) + '" data-t="bool"><option value="true">true</option><option value="false">false</option></select>';
+      } else if (m.t === 'enum' && m.opts && m.opts.length){
+        let oplist = m.opts.slice();
+        const vals = oplist.map(o => Array.isArray(o) ? o[0] : o);
+        if (m.def && !vals.includes(m.def)) oplist.unshift([m.def, m.def]);
+        ctl = '<select data-k="' + esc(k) + '" data-t="enum"><option value="">（默认）</option>' + oplist.map(o => {
+          const val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? (o[1] || o[0]) : o;
+          return '<option value="' + esc(val) + '">' + esc(val + (lab !== val ? ' — ' + lab : '')) + '</option>';
+        }).join('') + '</select>';
+      } else if (m.t === 'int' || m.t === 'number' || m.t === 'float'){
+        ctl = '<input type="number" data-k="' + esc(k) + '" data-t="' + m.t + '" step="' + (m.t === 'float' ? '0.01' : '1') + '">';
+      } else {
+        ctl = '<input type="text" data-k="' + esc(k) + '" data-t="string">';
+      }
+      tr.innerHTML =
+        '<td class="chk"><input type="checkbox" data-inc="' + esc(k) + '"></td>' +
+        '<td>' + nm + '</td>' +
+        '<td class="val">' + ctl + (m.def ? '<div class="def">默认：' + esc(m.def) + '</div>' : '') + '</td>';
+      tb.appendChild(tr);
+      // 设置初值
+      const el = tr.querySelector('[data-k]');
+      if (el){
+        if (el.tagName === 'SELECT'){
+          el.value = (m.t === 'bool') ? st.v : (m.opts && m.opts.some(o => (Array.isArray(o)?o[0]:o) === st.v) ? st.v : '');
+        } else el.value = st.v;
+      }
+      const chk = tr.querySelector('[data-inc]');
+      chk.checked = st.inc;
+      chk.addEventListener('change', () => { st.inc = chk.checked; scheduleLive(); });
+      const addDb = tr.querySelector('.dictadd');
+      if (addDb) addDb.addEventListener('click', () => openDictFor(k));
+      if (el){
+        el.addEventListener('change', () => {
+          st.v = el.value;
+          st.dirty = true;
+          scheduleLive();
+          if (!st.inc && meta[k].known) { /* keep */ }
+        });
+      }
+    }
+    tbl.appendChild(tb);
+    det.appendChild(tbl);
+    box.appendChild(det);
+  }
+  if (!box.children.length) box.innerHTML = '<div class="note">没有匹配的项。</div>';
+}
+
+function tomlVal(m, v){
+  const s = String(v == null ? '' : v).trim();
+  if (m.t === 'bool') return (String(s).toLowerCase() === 'true') ? 'true' : 'false';
+  if (m.t === 'int'){
+    if (!/^-?\d+$/.test(s)) return null;
+    return String(parseInt(s, 10));
+  }
+  if (m.t === 'number' || m.t === 'float'){
+    if (!/^-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) return null;
+    const n = Number(s);
+    if (!Number.isFinite(n)) return null;
+    return String(n);
+  }
+  return JSON.stringify(String(s));
+}
+
+let tomlWarnings = [];
+function asciiOnly(s){
+  return String(s == null ? '' : s).replace(/[^\x20-\x7E]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const GROUP_EN = {
+  '常用':'Common','显示与分辨率':'Display & resolution','画面与特效':'Graphics & effects',
+  '帧数与计时':'Frame rate & timing','性能与加速':'Performance & acceleration','内存与纹理':'Memory & textures',
+  '输入与陀螺仪':'Input & gyro','语言与按键':'Language & buttons','音频':'Audio','网络':'Network',
+  '存档与系统':'Save & system','日志与诊断':'Logs & diagnostics','其它':'Others','不建议':'Not recommended'
+};
+
+function buildToml(){
+  const onlyChanged = $('onlyChanged').checked;
+  const out = [];
+  tomlWarnings = [];
+  out.push('# Generated by Generic Config Generator (test 0.7)');
+  out.push('# Author: Greenie Sparkles (https://github.com/GreenieSparkles)');
+  out.push('# GitHub: https://github.com/GreenieSparkles');
+  out.push('# Bilibili: https://space.bilibili.com/122607497');
+  out.push('# QQ Group: 1107681958');
+  out.push('# Game: ' + asciiOnly(gameInfo.gameEn || gameInfo.game || 'Unknown'));
+  out.push('# File: ' + asciiOnly(gameInfo.file || '') + (gameInfo.build ? '  Build: ' + asciiOnly(gameInfo.build) : ''));
+  out.push('# Comments are ASCII-only; Chinese labels/hints remain in the generator UI only.');
+  const seen = new Set();
+  for (const g of SECTIONS){
+    const list = keys.filter(k => sectionOf(k) === g).sort();
+    const picked = list.filter(k => {
+      const st = state[k];
+      if (!st.inc) return false;
+      if (!onlyChanged) return true;
+      return st.dirty;
+    });
+    if (!picked.length) continue;
+    out.push('');
+    out.push('# ===== ' + (GROUP_EN[g] || 'Others') + ' =====');
+    for (const k of picked){
+      if (seen.has(k)) continue;
+      const m = meta[k], st = state[k];
+      const val = tomlVal(m, st.v);
+      if (val === null){
+        tomlWarnings.push(k + ' = ' + st.v + '（' + m.t + ' 类型值无效，已跳过）');
+        continue;
+      }
+      seen.add(k);
+      const en = asciiOnly(m.en || '');
+      if (en) out.push('# ' + en);
+      else if (m.known && asciiOnly(m.cn || '')) out.push('# ' + asciiOnly(m.cn || ''));
+      if (!m.known) out.push('# (not in dictionary; group/type inferred)');
+      out.push(k + ' = ' + val);
+    }
+  }
+  return out.join('\n') + '\n';
+}
+
+function validateToml(t){
+  if (/[^\x00-\x7F]/.test(t)) return 'TOML 中含非 ASCII 字符（中文）';
+  const seen = new Set();
+  for (const line of t.split(/\r?\n/)){
+    const s = line.trim();
+    if (!s || s.startsWith('#')) continue;
+    const m = s.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
+    if (!m) return '格式错误: ' + s;
+    if (seen.has(m[1])) return '重复键: ' + m[1];
+    seen.add(m[1]);
+    const v = m[2];
+    let ok = false;
+    if (v === 'true' || v === 'false') ok = true;
+    else if (/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(v)) ok = true;
+    else { try { JSON.parse(v); ok = true; } catch(e){} }
+    if (!ok) return '值无效: ' + s;
+  }
+  return '';
+}
+
+function updateStat(){
+  const known = keys.filter(k => meta[k].known).length;
+  $('stat').innerHTML = '识别到可调键 <b>' + keys.length + '</b> 个（词典命中 <b>' + known + '</b>，推断 <b>' + (keys.length - known) + '</b>）';
+}
+
+function loadBuffer(buf, name){
+  const text = decodeNro(buf);
+  keys = scanText(text);
+  buildMeta(keys);
+  initState();
+  const emb = detectEmbeddedMeta(new Uint8Array(buf));
+  const enGame = detectGame(text, name);
+  const mappedGame = gameFromEmbeddedTitle(emb && emb.title);
+  gameInfo = {
+    game: mappedGame || enGame || (emb && emb.title) || '',
+    gameEn: mappedGame || enGame || '',
+    installTitle: (emb && emb.title) || '',
+    file: name || '',
+    build: detectBuild(text),
+    toml: detectToml(text, name),
+    pkg: prettyFile(name),
+    author: (emb && emb.author) || detectAuthor(text),
+    ver: (emb && emb.ver) || detectVersion(text)
+  };
+  if (metaOverrides[name]){
+    for (const kk of ['game','gameEn','installTitle','author','ver','toml']){
+      const vv = metaOverrides[name][kk];
+      if (vv && String(vv).trim()) gameInfo[kk] = vv;
+    }
+  }
+  $('loaded').style.display = '';
+  const g = gameInfo.game || '未识别';
+  $('outName').value = gameInfo.toml || (prettyFile(name) + '.toml');
+  fillMetaForm();
+  $('gameinfo').innerHTML = '游戏：<b>' + esc(g) + '</b>' +
+    '　安装标题名：<b>' + esc(gameInfo.installTitle || '未识别') + '</b>' +
+    '　包名：<code>' + esc(gameInfo.pkg || '') + '</code>' +
+    '　作者：<b>' + esc(gameInfo.author || '未识别') + '</b>' +
+    '　版本：<code>' + esc(gameInfo.ver || '未识别') + '</code>' +
+    (gameInfo.build ? '　构建：<code>' + esc(gameInfo.build) + '</code>' : '') +
+    '　TOML：<code>' + esc(gameInfo.toml || ($('outName').value)) + '</code>';
+  showGame();
+  updateStat();
+  const sel = $('groupSel');
+  sel.innerHTML = '<option value="">全部分类</option>' + SECTIONS.map(g => {
+    const n = keys.filter(k => sectionOf(k) === g).length;
+    return n ? '<option value="' + g + '">' + g + '（' + n + '）</option>' : '';
+  }).join('');
+  render();
+  document.body.classList.add('preview-on');
+  livePreview();
+  document.title = '通用配置生成器 · ' + (gameInfo.game || prettyFile(name) || '');
+}
+function showGame(){
+  const g = gameInfo.game || '未识别';
+  const el = $('gameinfo');
+  if (el) el.innerHTML = '游戏：<b>' + esc(g) + '</b>　安装标题名：<b>' + esc(gameInfo.installTitle || '未识别') + '</b>　包名：<code>' + esc(gameInfo.pkg || '') + '</code>' +
+    '　作者：<b>' + esc(gameInfo.author || '未识别') + '</b>　版本：<code>' + esc(gameInfo.ver || '未识别') + '</code>' +
+    '　文件：<code>' + esc(gameInfo.file || '') + '</code>' +
+    (gameInfo.build ? '　构建：<code>' + esc(gameInfo.build) + '</code>' : '') +
+    '　TOML：<code>' + esc(gameInfo.toml || '') + '</code>';
+}
+function fillMetaForm(){
+  $('miGame').value = gameInfo.game || '';
+  $('miTitle').value = gameInfo.installTitle || '';
+  $('miAuthor').value = gameInfo.author || '';
+  $('miVer').value = gameInfo.ver || '';
+  $('miToml').value = gameInfo.toml || '';
+  $('miStat').textContent = metaOverrides[gameInfo.file] ? '（当前显示的是本机保存的手动信息）' : '';
+}
+function readMetaForm(){
+  gameInfo.game = $('miGame').value.trim();
+  gameInfo.gameEn = gameInfo.game;
+  gameInfo.installTitle = $('miTitle').value.trim();
+  gameInfo.author = $('miAuthor').value.trim();
+  gameInfo.ver = $('miVer').value.trim();
+  const tv = $('miToml').value.trim();
+  if (tv){ gameInfo.toml = /\.toml$/i.test(tv) ? tv : tv + '.toml'; $('outName').value = gameInfo.toml; }
+  showGame();
+}
+for (const id of ['miGame','miTitle','miAuthor','miVer','miToml']) $(id).addEventListener('input', readMetaForm);
+$('outName').addEventListener('input', () => {
+  const v = $('outName').value.trim();
+  gameInfo.toml = v;
+  $('miToml').value = v;
+  showGame();
+});
+$('miSave').addEventListener('click', () => {
+  readMetaForm();
+  if (!gameInfo.file){ alert('请先拖入 NRO'); return; }
+  metaOverrides[gameInfo.file] = { game: gameInfo.game, gameEn: gameInfo.gameEn, installTitle: gameInfo.installTitle, author: gameInfo.author, ver: gameInfo.ver, toml: gameInfo.toml };
+  persistMeta();
+  $('miStat').textContent = '已保存到本机（按文件名 ' + gameInfo.file + ' 记忆，下次拖入同一个 NRO 自动套用）';
+});
+$('miClear').addEventListener('click', () => {
+  if (!gameInfo.file) return;
+  delete metaOverrides[gameInfo.file];
+  persistMeta();
+  $('miStat').textContent = '已清除本机保存的手动信息（重新拖入 NRO 后按自动识别结果）';
+});
+
+$('drop').addEventListener('click', () => $('nroFile').click());
+$('nroFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadBuffer(r.result, f.name);
+  r.readAsArrayBuffer(f);
+});
+const drop = $('drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  if (/\.toml$/i.test(f.name)){
+    const r = new FileReader();
+    r.onload = () => loadTomlText(r.result, f.name);
+    r.readAsText(f);
+    return;
+  }
+  const r = new FileReader();
+  r.onload = () => loadBuffer(r.result, f.name);
+  r.readAsArrayBuffer(f);
+});
+
+$('groupSel').addEventListener('change', render);
+
+function loadTomlText(txt, fname){
+  if (!keys.length){ alert('请先拖入 NRO，再载入 TOML 预填'); return; }
+  if (fname){
+    if (!confirm('将导入 ' + fname + ' 并预填配置。\n同时会把当前输出的 TOML 文件名同步为 ' + fname + '（之后仍可手动修改）。\n是否继续？')) return;
+    $('outName').value = fname;
+    gameInfo.toml = fname;
+    if ($('miToml')) $('miToml').value = fname;
+    showGame();
+  }
+  let n = 0;
+  for (const line of String(txt).split(/\r?\n/)){
+    const s = line.trim();
+    if (!s || s.startsWith('#')) continue;
+    const m = s.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
+    if (!m) continue;
+    const k = m[1], mt = meta[k];
+    if (!mt) continue;
+    let v = m[2].trim();
+    if (v.startsWith('"')){ try { v = JSON.parse(v); } catch(e){} }
+    if (mt.t === 'bool') state[k].v = (String(v).toLowerCase() === 'true') ? 'true' : 'false';
+    else state[k].v = String(v);
+    state[k].inc = true; state[k].dirty = true;
+    n++;
+  }
+  render();
+  updateStat();
+  scheduleLive();
+  $('stat').innerHTML += (fname ? ' · ' + esc(fname) : '') + ' 已预填 <b>' + n + '</b> 项';
+}
+
+$('btnToml').addEventListener('click', () => $('tomlFile').click());
+$('tomlFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadTomlText(r.result, f.name);
+  r.readAsText(f);
+});
+
+// ===== 词典：查阅 / 编辑 / 新增（本机浏览器保存） =====
+const DICT_STORE = 'generic_config_generator_dict_v1';
+let dictCustom = {};
+try { dictCustom = JSON.parse(localStorage.getItem(DICT_STORE) || '{}') || {}; } catch(e){ dictCustom = {}; }
+for (const [k, v] of Object.entries(dictCustom)){
+  if (v === null) delete DICT[k];
+  else DICT[k] = v;
+}
+function persistDict(){ try { localStorage.setItem(DICT_STORE, JSON.stringify(dictCustom)); } catch(e){} }
+
+function refreshAfterDictChange(){
+  $('dictCount').textContent = Object.keys(DICT).length;
+  if (!keys.length) return;
+  for (const k of keys){
+    const d = DICT[k];
+    if (d){
+      const wasKnown = meta[k] && meta[k].known;
+      meta[k] = { cn: d.cn || '', en: d.en || '', hint: d.hint || '', t: d.t || 'string', def: d.default || '', opts: d.opts || null, group: d.group || (meta[k] && meta[k].group) || guessGroup(k), adv: d.adv || '', known: true };
+      if (!state[k]) state[k] = { inc: true, v: initVal(meta[k]), dirty: false };
+      else if (!wasKnown && !state[k].dirty){ state[k].inc = true; state[k].v = initVal(meta[k]); }
+    } else if (meta[k] && meta[k].known){
+      meta[k] = { cn: '', hint: '', t: guessType(k), def: '', opts: null, group: guessGroup(k), adv: '', known: false };
+      if (state[k] && !state[k].dirty){ state[k].inc = false; state[k].v = ''; }
+    }
+  }
+  render();
+  updateStat();
+  scheduleLive();
+}
+
+const DICT_PAGE_SIZE = 50;
+let dictPage = 0;
+function renderDictList(){
+  const box = $('dictList');
+  const f = ($('dictFilter').value || '').trim().toLowerCase();
+  const gsel = $('dictGroup').value;
+  const ents = Object.entries(DICT).filter(([k, v]) => {
+    const qok = !f || k.toLowerCase().includes(f) || (v.cn || '').toLowerCase().includes(f) || (v.hint || '').toLowerCase().includes(f);
+    const gok = !gsel || (gsel === '__none__' ? !(v.cn || '').trim() : (v.group || '其它') === gsel);
+    return qok && gok;
+  });
+  ents.sort((a, b) => a[0].localeCompare(b[0]));
+  const pages = Math.max(1, Math.ceil(ents.length / DICT_PAGE_SIZE));
+  if (dictPage > pages - 1) dictPage = pages - 1;
+  if (dictPage < 0) dictPage = 0;
+  const from = dictPage * DICT_PAGE_SIZE, to = Math.min(from + DICT_PAGE_SIZE, ents.length);
+  $('dictStat').textContent = '共 ' + Object.keys(DICT).length + ' 条' + (f ? '，筛选到 ' + ents.length + ' 条' : '') + '　第 ' + (dictPage + 1) + '/' + pages + ' 页';
+  box.innerHTML = ents.slice(from, to).map(([k, v]) =>
+    '<div class="row dictrow" data-k="' + esc(k) + '" style="padding:5px 6px;border-top:1px solid var(--line);cursor:pointer">' +
+    '<code class="k" style="min-width:230px">' + esc(k) + '</code>' +
+    '<span style="min-width:140px">' + esc(v.cn || '') + '</span>' +
+    '<span class="hint" style="display:inline;flex:1">' + esc((v.hint || '').slice(0, 110)) + '</span>' +
+    '<span class="badge dict">' + esc(v.group || '其它') + '</span>' +
+    ((v.cn || '').trim() ? '' : '<span class="badge guess">未翻译</span>') +
+    '<span class="badge">' + esc(v.t || 'string') + '</span></div>').join('') ||
+    '<div class="note">没有匹配的词条。</div>';
+  box.querySelectorAll('.dictrow').forEach(r => r.addEventListener('click', () => loadDictForm(r.dataset.k)));
+  const pg = $('dictPages');
+  pg.innerHTML = '<button class="ghost" id="dpPrev"' + (dictPage === 0 ? ' disabled' : '') + '>上一页</button>' +
+    '<span class="stat">第 ' + (dictPage + 1) + ' / ' + pages + ' 页（每页 ' + DICT_PAGE_SIZE + ' 条）</span>' +
+    '<button class="ghost" id="dpNext"' + (dictPage >= pages - 1 ? ' disabled' : '') + '>下一页</button>' +
+    '<input type="number" id="dpJump" min="1" max="' + pages + '" value="' + (dictPage + 1) + '" style="width:70px"> ' +
+    '<button class="ghost" id="dpGo">跳转</button>';
+  const prev = $('dpPrev'), next = $('dpNext'), go = $('dpGo');
+  if (prev) prev.addEventListener('click', () => { if (dictPage > 0){ dictPage--; renderDictList(); } });
+  if (next) next.addEventListener('click', () => { if (dictPage < pages - 1){ dictPage++; renderDictList(); } });
+  if (go) go.addEventListener('click', () => {
+    const v = parseInt($('dpJump').value, 10);
+    if (v >= 1 && v <= pages){ dictPage = v - 1; renderDictList(); }
+  });
+}
+function loadDictForm(k){
+  const v = DICT[k] || {};
+  $('dKey').value = k;
+  $('dCn').value = v.cn || '';
+  $('dType').value = ['string','bool','int','float','number'].includes(v.t) ? v.t : 'string';
+  $('dDef').value = v.default || '';
+  $('dGroup').value = (DICT[k] && DICT[k].group) || (meta[k] && meta[k].group) || (keys.includes(k) ? guessGroup(k) : '');
+  $('dHint').value = v.hint || '';
+  $('dictBox').scrollIntoView({ behavior: 'smooth' });
+}
+function openDictFor(k){
+  $('dictBox').style.display = '';
+  renderDictList();
+  loadDictForm(k);
+}
+$('btnDict').addEventListener('click', () => {
+  const b = $('dictBox');
+  b.style.display = (b.style.display === 'none' || !b.style.display) ? '' : 'none';
+  if (b.style.display !== 'none') renderDictList();
+});
+$('btnDictClose').addEventListener('click', () => { $('dictBox').style.display = 'none'; });
+$('dictFilter').addEventListener('input', () => { dictPage = 0; renderDictList(); });
+$('dictGroup').addEventListener('change', () => { dictPage = 0; renderDictList(); });
+$('dNew').addEventListener('click', () => {
+  $('dKey').value = ''; $('dCn').value = ''; $('dType').value = 'string'; $('dDef').value = ''; $('dGroup').value = ''; $('dHint').value = '';
+  $('dKey').focus();
+});
+$('dSave').addEventListener('click', () => {
+  const k = $('dKey').value.trim();
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_\-]*$/.test(k)){ alert('键名不合法（字母、数字、下划线、减号，不能以数字/减号开头）'); return; }
+  const entry = {
+    cn: $('dCn').value.trim(), hint: $('dHint').value.trim(), t: $('dType').value,
+    default: $('dDef').value.trim(), group: $('dGroup').value.trim() || (meta[k] && meta[k].group) || (DICT[k] && DICT[k].group) || guessGroup(k) || '其它',
+    en: (DICT[k] && DICT[k].en) || '', adv: (DICT[k] && DICT[k].adv) || ''
+  };
+  if (DICT[k] && DICT[k].opts) entry.opts = DICT[k].opts;
+  DICT[k] = entry;
+  dictCustom[k] = entry;
+  persistDict();
+  refreshAfterDictChange();
+  renderDictList();
+});
+$('dReclass').addEventListener('click', () => {
+  const k = $('dKey').value.trim();
+  if (!k){ alert('请先选择一个词条，或填写键名'); return; }
+  const g = guessGroup(k);
+  $('dGroup').value = g;
+  if (DICT[k]){
+    DICT[k].group = g;
+    dictCustom[k] = DICT[k];
+    persistDict();
+    refreshAfterDictChange();
+    renderDictList();
+    alert('已重新分类为：' + g + '（已保存）');
+  } else {
+    alert('当前键还没加入词典，已填好分类：' + g + '，点「保存词条」生效');
+  }
+});
+$('dDel').addEventListener('click', () => {
+  const k = $('dKey').value.trim();
+  if (!DICT[k]){ alert('词典里没有这个键'); return; }
+  if (!confirm('从词典删除 ' + k + ' ？（只影响本机浏览器）')) return;
+  delete DICT[k];
+  dictCustom[k] = null;
+  persistDict();
+  refreshAfterDictChange();
+  renderDictList();
+});
+$('btnDictExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(DICT, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'config_dict.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+});
+$('btnDictImport').addEventListener('click', () => $('dictFile').click());
+$('dictFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(String(r.result));
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('不是词典 JSON');
+      let n = 0;
+      for (const [k, v] of Object.entries(obj)){
+        if (!/^[A-Za-z0-9_][A-Za-z0-9_\-]*$/.test(k) || !v || typeof v !== 'object') continue;
+        DICT[k] = v; dictCustom[k] = v; n++;
+      }
+      persistDict();
+      refreshAfterDictChange();
+      renderDictList();
+      alert('已导入 ' + n + ' 条词条');
+    } catch(err){ alert('导入失败：' + err.message); }
+  };
+  r.readAsText(f);
+});
+
+function updatePreviewStat(t){
+  const lines = t.split('\n').filter(l => l && !l.startsWith('#')).length;
+  let s = lines + ' 行配置';
+  const err = validateToml(t);
+  if (err) s += ' · 校验失败：' + err;
+  else s += ' · TOML 校验通过';
+  if (tomlWarnings.length) s += ' · 已跳过 ' + tomlWarnings.length + ' 个无效值';
+  $('prevStat').textContent = s;
+  $('prevStat').className = 'stat' + (err ? ' warn' : '');
+}
+
+let liveTimer = null;
+function dirtyCount(){
+  return keys.filter(k => state[k] && state[k].dirty).length;
+}
+function scheduleLive(){
+  if (liveTimer) clearTimeout(liveTimer);
+  liveTimer = setTimeout(livePreview, 120);
+}
+function livePreview(){
+  if (!keys.length) return '';
+  const t = buildToml();
+  $('preview').value = t;
+  const dc = $('dirtyStat');
+  if (dc) dc.textContent = '修改 ' + dirtyCount() + ' 条';
+  updatePreviewStat(t);
+  return t;
+}
+function refreshPreview(){
+  const t = livePreview();
+  return t || buildToml();
+}
+function downloadCurrent(){
+  // 每次都从当前界面状态重新生成，避免旧预览或未刷新导致改动丢失
+  const t = refreshPreview();
+  const err = validateToml(t);
+  if (err){ alert('TOML 校验失败，未下载：' + err); return; }
+  let name = ($('outName').value || 'config.toml').trim();
+  if (!/\.toml$/i.test(name)) name += '.toml';
+  const blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+$('btnExport').addEventListener('click', () => { livePreview(); });
+$('btnDownload').addEventListener('click', () => { downloadCurrent(); });
+$('btnSaveDl').addEventListener('click', () => { downloadCurrent(); });
+$('onlyChanged').addEventListener('change', () => { scheduleLive(); });
+
+$('btnCopy').addEventListener('click', () => {
+  const t = refreshPreview();
+  navigator.clipboard && navigator.clipboard.writeText(t);
+});
+// 右侧预览宽度可拖动调整（记住到本机）
+(function(){
+  const PW_KEY = 'generic_config_generator_pw';
+  const root = document.documentElement;
+  if (!root || !root.style) return;
+  try {
+    const w = parseInt(localStorage.getItem(PW_KEY) || '', 10);
+    if (w >= 260 && w <= 1600) root.style.setProperty('--pw', w + 'px');
+  } catch(e){}
+  const rz = $('pvResize');
+  if (rz){
+    rz.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      rz.setPointerCapture && rz.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        let w = (window.innerWidth || 1200) - ev.clientX;
+        w = Math.max(260, Math.min(Math.floor((window.innerWidth || 1200) * 0.8), w));
+        root.style.setProperty('--pw', w + 'px');
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        const cur = (window.getComputedStyle ? getComputedStyle(root) : { getPropertyValue: () => root.style.getPropertyValue('--pw') }).getPropertyValue('--pw').trim();
+        try { localStorage.setItem(PW_KEY, String(parseInt(cur, 10) || 420)); } catch(err){}
+        livePreview();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  }
+})();
+
+$('groupList').innerHTML = GROUPS.map(g => '<option value="' + esc(g) + '">').join('');
+$('dictGroup').innerHTML = '<option value="">全部分类</option>' + GROUPS.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') +
+  '<option value="__none__">未翻译（无中文名）</option>';
+$('dictCount').textContent = Object.keys(DICT).length;
+</script>
+</body>
+</html>
