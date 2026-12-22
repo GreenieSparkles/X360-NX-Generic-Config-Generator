@@ -9,6 +9,8 @@
 > **本包不包含任何游戏数据**（不含游戏本体、ROM、`.nro`、`.ff` 等游戏文件），只读取你自己拖入的文件。  
 > **本工具仅支持简体中文页面**，不支持其他语言；其他语言请使用网页翻译工具。  
 > **视频使用教程**：<https://www.bilibili.com/video/BV1CRUCzNEuR>
+>
+> **AI 辅助说明**：本工具使用 AI 工具辅助生成（DeepSeek-V4.1-Flash，[deepseek-ai](https://github.com/deepseek-ai)）。
 
 ---
 
@@ -116,6 +118,7 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1
 
 - **Greenie Sparkles**（一个没有人看的UP主）
 - GitHub：<https://github.com/GreenieSparkles>
+- **DeepSeek**（AI 辅助生成，DeepSeek-V4.1-Flash）：<https://github.com/deepseek-ai>
 - 主页：<https://space.bilibili.com/122607497>
 - QQ 群：1107681958（第二代掌机主机游戏机广场舞AI八卦搬史考学考研考编综合学习病友群）
 

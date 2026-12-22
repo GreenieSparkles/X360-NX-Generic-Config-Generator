@@ -147,6 +147,7 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1
 - 免责：修改配置前请备份原 TOML。
 - 本包不包含任何游戏数据（不含游戏本体、ROM、`.nro`、`.ff` 等）。
 - 视频使用教程：https://www.bilibili.com/video/BV1CRUCzNEuR。
+- 本工具使用 AI 工具辅助生成（DeepSeek-V4.1-Flash，deepseek-ai）。
 
 ---
 

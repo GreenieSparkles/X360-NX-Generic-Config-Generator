@@ -8,6 +8,7 @@
 - 开源：仓库包含源码模板、词典、构建脚本、README、LICENSE、CHANGELOG 与交接说明。
 - 加入视频使用教程链接：https://www.bilibili.com/video/BV1CRUCzNEuR。
 - 明确声明：本包不包含任何游戏数据；仅支持简体中文页面，其他语言请使用网页翻译工具。
+- 标注 AI 辅助生成（DeepSeek-V4.1-Flash），致谢 deepseek-ai。
 
 ## 0.6
 
